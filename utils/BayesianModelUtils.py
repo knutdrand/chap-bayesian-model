@@ -233,8 +233,10 @@ def build_malaria_model(training_df, covariates, n_locations, n_times, W, hyperp
     print("Model built successfully!")
     return model
 
-def train_model(model, draws=2000, tune=1000, chains=4, target_accept=0.95):
-    print(f"Training model ({draws} draws, {tune} tune, {chains} chains)...")
+def train_model(model, draws=2000, tune=1000, chains=4, target_accept=0.95,
+                max_tree_depth=10):
+    print(f"Training model ({draws} draws, {tune} tune, {chains} chains, "
+          f"target_accept={target_accept}, max_tree_depth={max_tree_depth})...")
     with model:
         trace = pm.sample(
             draws=draws,
@@ -243,7 +245,8 @@ def train_model(model, draws=2000, tune=1000, chains=4, target_accept=0.95):
             target_accept=target_accept,
             random_seed=42,
             return_inferencedata=True,
-            nuts_sampler="numpyro" # Faster sampler if available
+            nuts_sampler="numpyro",  # Faster sampler if available
+            nuts_sampler_kwargs={"nuts_kwargs": {"max_tree_depth": max_tree_depth}},
         )
     print("Training complete!")
     return trace # arviz.InferenceData : The trace containing posterior samples and stats.
